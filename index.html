@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+<meta name="google-site-verification" content="ILC2zT50B3KJ_qQdk9VyBo3BmPpt7xMDLqqxtdzNEZE" />
+    <title>ANIME DRAG | Cyber-Arena</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-red: #ff003c;
+            --neon-blue: #00f2ff;
+            --bg-black: #050508;
+            --glass: rgba(5, 5, 8, 0.85); 
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: url('https://i.pinimg.com/736x/da/ce/7e/dace7e4d67fadcc0dbcffcba5252bf68.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        #canvas-bg { position: fixed; top: 0; left: 0; z-index: -1; pointer-events: none; }
+
+        .hero {
+            height: 60vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.2), var(--bg-black));
+            border-bottom: 2px solid var(--neon-red);
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron';
+            font-size: clamp(3rem, 10vw, 6rem);
+            letter-spacing: 10px;
+            background: linear-gradient(90deg, #fff, var(--neon-red), var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px var(--neon-red));
+        }
+
+        .container { max-width: 850px; margin: -50px auto 100px; padding: 0 20px; position: relative; }
+
+        .poll-card, .editor-box, .post-card {
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        /* --- EDITOR STYLES --- */
+        .user-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        input, textarea {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid var(--glass-border);
+            padding: 12px;
+            color: #fff;
+            border-radius: 8px;
+            font-family: 'Rajdhani';
+            width: 100%;
+        }
+
+        .action-bar { display: flex; gap: 10px; margin-top: 15px; align-items: center; }
+
+        /* Custom File Upload Button */
+        .file-input-label {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Orbitron';
+            font-size: 0.8rem;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .file-input-label:hover { background: rgba(0, 242, 255, 0.1); box-shadow: 0 0 10px var(--neon-blue); }
+        #file-input { display: none; }
+
+        .btn-post {
+            flex-grow: 1;
+            padding: 12px;
+            background: var(--neon-red);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Orbitron';
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        /* --- POST FEED STYLES --- */
+        .post-card img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .post-meta { display: flex; justify-content: space-between; color: var(--neon-blue); margin-bottom: 10px; font-size: 0.8rem; }
+        .clear-btn { background: none; border: 1px solid #444; color: #888; padding: 2px 8px; cursor: pointer; border-radius: 4px; }
+
+        /* Poll Bars */
+        .poll-option { margin-bottom: 15px; cursor: pointer; }
+        .bar-outer { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; margin-top: 5px;}
+        .bar-inner { height: 100%; width: 0%; background: linear-gradient(90deg, var(--neon-blue), var(--neon-red)); transition: 0.5s; }
+
+        .music-player {
+            position: fixed; bottom: 20px; left: 20px; background: #000; padding: 10px 20px; 
+            border-radius: 30px; border: 1px solid var(--neon-blue); display: flex; align-items: center; gap: 15px; z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-bg"></canvas>
+
+    <div class="music-player" id="playerWrap">
+        <div style="font-size: 0.7rem; font-family: 'Orbitron'; color: var(--neon-blue);">BGM</div>
+        <button onclick="toggleMusic()" style="background:none; border:none; color:white; font-size:1.2rem; cursor:pointer">
+            <i class="fa-solid fa-play" id="playIcon"></i>
+        </button>
+        <audio id="bgMusic" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3"></audio>
+    </div>
+
+    <section class="hero">
+        <h1>ANIME DRAG</h1>
+        <p style="letter-spacing: 5px; font-size: 1rem;">UPLOAD EVIDENCE // START THE WAR</p>
+    </section>
+
+    <div class="container">
+        <div class="poll-card">
+            <h3 style="margin-bottom: 20px; font-family: 'Orbitron'; color: var(--neon-blue);">LIVE RANKING</h3>
+            <div class="poll-option" onclick="vote('op')">
+                <div style="display:flex; justify-content:space-between"><span>One Piece</span><span id="op-val">25%</span></div>
+                <div class="bar-outer"><div id="op-bar" class="bar-inner" style="width: 25%"></div></div>
+            </div>
+            <div class="poll-option" onclick="vote('jjk')">
+                <div style="display:flex; justify-content:space-between"><span>JJK</span><span id="jjk-val">25%</span></div>
+                <div class="bar-outer"><div id="jjk-bar" class="bar-inner" style="width: 25%"></div></div>
+            </div>
+            <div class="poll-option" onclick="vote('aot')">
+                <div style="display:flex; justify-content:space-between"><span>AOT</span><span id="aot-val">25%</span></div>
+                <div class="bar-outer"><div id="aot-bar" class="bar-inner" style="width: 25%"></div></div>
+            </div>
+            <div class="poll-option" onclick="vote('nar')">
+                <div style="display:flex; justify-content:space-between"><span>Naruto</span><span id="nar-val">25%</span></div>
+                <div class="bar-outer"><div id="nar-bar" class="bar-inner" style="width: 25%"></div></div>
+            </div>
+        </div>
+
+        <div class="editor-box">
+            <div class="user-fields">
+                <input type="text" id="nick" placeholder="NICKNAME">
+                <input type="text" id="loc" placeholder="LOCATION">
+            </div>
+            <textarea id="dragContent" rows="3" placeholder="Drop the drag..."></textarea>
+            
+            <div class="action-bar">
+                <label for="file-input" class="file-input-label">
+                    <i class="fa-solid fa-paperclip"></i> <span id="file-name">ATTACH</span>
+                </label>
+                <input type="file" id="file-input" accept="image/*" onchange="updateFileName()">
+                <button class="btn-post" onclick="createPost()">POST TO ARENA</button>
+            </div>
+        </div>
+
+        <div id="dragFeed"></div>
+    </div>
+
+    <script>
+        // Particle Background
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        function init() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', init); init();
+        
+        let pts = Array(60).fill().map(() => ({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, s: Math.random()*2 }));
+        function draw() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.fillStyle = '#00f2ff44';
+            pts.forEach(p => {
+                p.y -= 0.5; if(p.y < 0) p.y = canvas.height;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI*2); ctx.fill();
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        // Show selected file name
+        function updateFileName() {
+            const input = document.getElementById('file-input');
+            const nameDisp = document.getElementById('file-name');
+            nameDisp.innerText = input.files.length > 0 ? input.files[0].name.substring(0, 8) + "..." : "ATTACH";
+        }
+
+        // Create Post with File
+        function createPost() {
+            const content = document.getElementById('dragContent').value;
+            if(!content) return;
+
+            const nick = document.getElementById('nick').value || "ANON";
+            const loc = document.getElementById('loc').value || "VOID";
+            const fileInput = document.getElementById('file-input');
+            const feed = document.getElementById('dragFeed');
+
+            const postCard = document.createElement('div');
+            postCard.className = 'post-card';
+            
+            let html = `
+                <div class="post-meta"><span><b>${nick.toUpperCase()}</b> @ ${loc.toUpperCase()}</span>
+                <button class="clear-btn" onclick="this.parentElement.parentElement.remove()">CLEAR</button></div>
+                <p style="font-size: 1.1rem; line-height: 1.6;">${content}</p>
+            `;
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    postCard.appendChild(img);
+                }
+                reader.readAsDataURL(fileInput.files[0]);
+            }
+
+            postCard.innerHTML = html;
+            feed.prepend(postCard);
+
+            // Reset Editor
+            document.getElementById('dragContent').value = "";
+            fileInput.value = "";
+            document.getElementById('file-name').innerText = "ATTACH";
+        }
+
+        // Voting System
+        let v = { op: 25, jjk: 25, aot: 25, nar: 25 };
+        function vote(id) {
+            v[id] += 5;
+            let total = Object.values(v).reduce((a, b) => a + b);
+            for (let key in v) {
+                let p = Math.round((v[key]/total)*100);
+                document.getElementById(key+'-bar').style.width = p + '%';
+                document.getElementById(key+'-val').innerText = p + '%';
+            }
+        }
+
+        const audio = document.getElementById('bgMusic');
+        function toggleMusic() {
+            if (audio.paused) { audio.play(); document.getElementById('playIcon').className="fa-solid fa-pause"; }
+            else { audio.pause(); document.getElementById('playIcon').className="fa-solid fa-play"; }
+        }
+    </script>
+</body>
+</html>
